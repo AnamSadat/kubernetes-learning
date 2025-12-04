@@ -7,11 +7,15 @@
     "dev": "nuxt dev",
     "build": "nuxt build",
     "start": "node .output/server/index.mjs",
-    "preview": "nuxt preview"
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "nuxt": "^3.14.0",
-    "vue": "^3.5.0"
+    "@tailwindcss/vite": "^4.1.17",
+    "nuxt": "latest",
+    "tailwindcss": "^4.1.17",
+    "vue": "latest",
+    "vue-router": "latest"
   },
   "devDependencies": {
     "@nuxt/types": "^2.18.1",
