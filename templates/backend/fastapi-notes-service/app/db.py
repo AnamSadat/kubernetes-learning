@@ -7,7 +7,8 @@ mongodb_client: Optional[AsyncIOMotorClient] = None
 
 async def connect_to_mongo():
     global mongodb_client
-    mongodb_uri = os.getenv("MONGODB_URI", "mongodb://mongo:27017")
+    # change localhost to mongo if implement k8s
+    mongodb_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
     mongodb_client = AsyncIOMotorClient(mongodb_uri)
 
 

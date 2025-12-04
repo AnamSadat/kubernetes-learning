@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
+from fastapi.middleware.cors import CORSMiddleware
 import os
 
 from app.db import connect_to_mongo, close_mongo_connection
@@ -21,6 +22,14 @@ app = FastAPI(
 )
 
 app.include_router(router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # izinkan semua domain
+    allow_credentials=True,
+    allow_methods=["*"],  # GET, POST, PUT, DELETE, dll
+    allow_headers=["*"],
+)
 
 
 if __name__ == "__main__":
