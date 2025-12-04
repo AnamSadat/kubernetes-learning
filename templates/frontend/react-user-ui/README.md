@@ -1,51 +1,66 @@
 # React User UI
 
-A production-ready React TypeScript SPA with authentication and user profile management.
+A production-ready React TypeScript SPA for user authentication and profile management.
 
 ## Tech Stack
 
-- React 18 with TypeScript
-- Vite for build tooling
-- React Router 7 for routing
-- Axios for HTTP requests
-- Tailwind CSS for styling
-- pnpm for package management
+- **React** with TypeScript
+- **Vite** - Build tool
+- **TanStack Router** - File-based routing
+- **Axios** - HTTP client
+- **Tailwind CSS** - Styling
+- **pnpm** - Package manager
 
 ## Features
 
-- **Login Page** (`/login`): Email/password authentication with token storage
-- **Profile Page** (`/profile`): Protected route with user profile management
-- **Protected Routes**: Automatic redirect to login for unauthenticated users
-- **API Integration**: Axios with automatic Bearer token injection
+### Pages
 
-## Local Development
+- **`/login`** - User authentication
+  - Email and password form
+  - Calls `POST /api/login`
+  - Stores JWT token in localStorage
+- **`/profile`** - User profile management (protected)
+  - Requires authentication
+  - Fetches user data via `GET /api/profile`
+  - Update name and avatar URL
+  - Saves changes via `PUT /api/profile`
+
+### Authentication
+
+- Token-based authentication using JWT
+- Automatic token injection in API requests via Axios interceptors
+- Protected routes with authentication checks
+
+## Getting Started
 
 ### Prerequisites
 
 - Node.js 20+
-- pnpm (install with `npm install -g pnpm`)
+- pnpm (install via `npm install -g pnpm`)
 
-### Setup
-
-1. Install dependencies:
+### Installation
 
 ```bash
 pnpm install
 ```
 
-2. Create `.env` file:
+### Environment Variables
+
+Create a `.env` file in the root directory:
+
+```bash
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+Or copy from the example:
 
 ```bash
 cp .env.example .env
 ```
 
-3. Set your API base URL in `.env`:
+### Running Locally
 
-```
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-4. Start development server:
+Development mode with hot reload:
 
 ```bash
 pnpm dev
@@ -53,54 +68,43 @@ pnpm dev
 
 The app will be available at `http://localhost:3000`
 
-### Available Scripts
+### Building for Production
 
-- `pnpm dev` - Start development server
-- `pnpm build` - Build for production
-- `pnpm preview` - Preview production build locally
+```bash
+pnpm build
+```
+
+Preview production build:
+
+```bash
+pnpm serve
+```
 
 ## Docker
 
-### Build Docker Image
+### Building the Docker Image
 
 ```bash
-docker build -t react-user-ui .
+docker build -t react-user-ui:latest .
 ```
 
-### Run Docker Container
+### Running the Docker Container
 
 ```bash
-docker run -p 8080:80 react-user-ui
+docker run -p 8080:80 react-user-ui:latest
 ```
 
 The app will be available at `http://localhost:8080`
 
-### Environment Variables in Docker
+### Setting Environment Variables in Docker
 
-To set the API base URL at build time, use build args:
+To set the API base URL at runtime, you can use environment variables:
 
 ```bash
-docker build --build-arg VITE_API_BASE_URL=https://api.example.com -t react-user-ui .
+docker run -p 8080:80 -e VITE_API_BASE_URL=https://api.example.com react-user-ui:latest
 ```
 
-## API Endpoints
-
-The application expects the following backend endpoints:
-
-- `POST /api/login` - Login with email and password
-
-  - Request: `{ email: string, password: string }`
-  - Response: `{ token: string }`
-
-- `GET /api/profile` - Get user profile (requires authentication)
-
-  - Response: `{ name: string, email: string, avatarUrl: string }`
-
-- `PUT /api/profile` - Update user profile (requires authentication)
-  - Request: `{ name: string, avatarUrl: string }`
-  - Response: `{ name: string, email: string, avatarUrl: string }`
-
-All protected endpoints require `Authorization: Bearer <token>` header.
+Note: Environment variables must be set at build time for Vite. For runtime configuration, consider using a configuration file or window object approach.
 
 ## Kubernetes Deployment
 
@@ -143,21 +147,106 @@ spec:
 ## Project Structure
 
 ```
-react-user-ui/
-├── src/
-│   ├── components/
-│   │   └── ProtectedRoute.tsx
-│   ├── lib/
-│   │   ├── api.ts
-│   │   └── auth.ts
-│   ├── pages/
-│   │   ├── Login.tsx
-│   │   └── Profile.tsx
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── index.css
-├── Dockerfile
-├── nginx.conf
-├── package.json
-└── vite.config.ts
+src/
+├── components/       # Reusable components
+├── lib/             # Utilities and configurations
+│   ├── api.ts       # Axios instance with interceptors
+│   ├── auth.ts      # Authentication utilities
+│   └── utils.ts     # Helper functions
+├── routes/          # TanStack Router pages
+│   ├── __root.tsx   # Root layout
+│   ├── index.tsx    # Home page
+│   ├── login.tsx    # Login page
+│   └── profile.tsx  # Profile page (protected)
+├── types/           # TypeScript type definitions
+│   └── user.ts      # User-related types
+└── main.tsx         # Application entry point
 ```
+
+## API Integration
+
+The app expects the following backend endpoints:
+
+### POST /api/login
+
+```json
+Request:
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+
+Response:
+{
+  "token": "jwt-token-here",
+  "user": {
+    "id": "1",
+    "email": "user@example.com",
+    "name": "John Doe",
+    "avatarUrl": "https://example.com/avatar.jpg"
+  }
+}
+```
+
+### GET /api/profile
+
+```
+Headers: Authorization: Bearer <token>
+
+Response:
+{
+  "id": "1",
+  "email": "user@example.com",
+  "name": "John Doe",
+  "avatarUrl": "https://example.com/avatar.jpg"
+}
+```
+
+### PUT /api/profile
+
+```json
+Headers: Authorization: Bearer <token>
+
+Request:
+{
+  "name": "Jane Doe",
+  "avatarUrl": "https://example.com/new-avatar.jpg"
+}
+
+Response:
+{
+  "id": "1",
+  "email": "user@example.com",
+  "name": "Jane Doe",
+  "avatarUrl": "https://example.com/new-avatar.jpg"
+}
+```
+
+## Scripts
+
+- `pnpm dev` - Start development server
+- `pnpm build` - Build for production
+- `pnpm serve` - Preview production build
+- `pnpm test` - Run tests
+- `pnpm lint` - Lint code
+- `pnpm format` - Format code
+- `pnpm check` - Format and lint
+
+## Additional TanStack Features
+
+This project uses TanStack Router for file-based routing. Check out the original README sections below for more information on:
+
+- Adding routes
+- Using layouts
+- Data fetching with loaders
+- Integration with React Query
+- State management with TanStack Store
+
+---
+
+## Learn More
+
+- [TanStack Router](https://tanstack.com/router)
+- [TanStack Query](https://tanstack.com/query)
+- [Vite](https://vitejs.dev)
+- [React](https://react.dev)

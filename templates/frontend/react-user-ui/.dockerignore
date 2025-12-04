@@ -1,6 +1,10 @@
 node_modules
 dist
 .git
-.env
-.env.local
-*.log
+.gitignore
+.vscode
+.tanstack
+*.md
+.prettierignore
+.cursorrules
+.cta.json
