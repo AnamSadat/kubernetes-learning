@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: database-backup
+  labels:
+    app: database-backup
+spec:
+  # Run every day at 2 AM
+  schedule: "0 2 * * *"
+
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 7 # Keep 1 week
+  failedJobsHistoryLimit: 3
+
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      ttlSecondsAfterFinished: 86400 # 24 hours
+
+      template:
+        metadata:
+          labels:
+            app: database-backup
+            cronjob: database-backup
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: busybox:latest
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  echo "==================================="
+                  echo "Database Backup Job"
+                  echo "Started at: $(date)"
+                  echo "==================================="
+
+                  # Simulate backup
+                  echo "Creating backup..."
+                  sleep 5
+
+                  # Simulate backup file
+                  BACKUP_FILE="backup-$(date +%Y%m%d-%H%M%S).sql"
+                  echo "Backup file: $BACKUP_FILE"
+
+                  echo "Backup completed successfully!"
+
+                  echo "==================================="
+                  echo "Job completed at: $(date)"
+                  echo "==================================="

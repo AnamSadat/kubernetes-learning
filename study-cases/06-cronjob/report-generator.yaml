@@ -1,0 +1,65 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report-generator
+  labels:
+    app: report-generator
+spec:
+  # Run every 5 minutes
+  schedule: "*/5 * * * *"
+
+  # Concurrency policy
+  concurrencyPolicy: Forbid # Skip if previous job still running
+
+  # Job history
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+
+  jobTemplate:
+    spec:
+      # Retry policy
+      backoffLimit: 2
+
+      # Cleanup completed pods after 60 seconds
+      ttlSecondsAfterFinished: 60
+
+      template:
+        metadata:
+          labels:
+            app: report-generator
+            cronjob: report-generator
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: report-generator
+              image: curlimages/curl:latest
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  echo "==================================="
+                  echo "Report Generator Job"
+                  echo "Started at: $(date)"
+                  echo "==================================="
+
+                  # Simulate report generation
+                  echo "Generating report..."
+
+                  # Call report service (if deployed)
+                  if curl -s -f http://report-service/health > /dev/null 2>&1; then
+                    echo "Report service is available"
+                    
+                    # Generate report
+                    RESPONSE=$(curl -s -X POST http://report-service/report \
+                      -H "Content-Type: application/json" \
+                      -d '{"items":[10,20,30,40,50],"iterations":1000000}')
+                    
+                    echo "Report generated:"
+                    echo "$RESPONSE"
+                  else
+                    echo "Report service not available, skipping..."
+                  fi
+
+                  echo "==================================="
+                  echo "Job completed at: $(date)"
+                  echo "==================================="

@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cleanup-old-data
+  labels:
+    app: cleanup
+spec:
+  # Run every Sunday at midnight
+  schedule: "0 0 * * 0"
+
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 4 # Keep 1 month
+  failedJobsHistoryLimit: 2
+
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 604800 # 7 days
+
+      template:
+        metadata:
+          labels:
+            app: cleanup
+            cronjob: cleanup
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cleanup
+              image: busybox:latest
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  echo "==================================="
+                  echo "Cleanup Job"
+                  echo "Started at: $(date)"
+                  echo "==================================="
+
+                  echo "Cleaning up old data..."
+
+                  # Simulate cleanup
+                  echo "Removing files older than 30 days..."
+                  sleep 3
+
+                  echo "Cleanup completed!"
+                  echo "Files removed: 42"
+                  echo "Space freed: 1.2 GB"
+
+                  echo "==================================="
+                  echo "Job completed at: $(date)"
+                  echo "==================================="
