@@ -1,0 +1,81 @@
+# Kind (Kubernetes in Docker) Configuration
+# Alternative to Minikube
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: k8s-learning
+
+# Multi-node cluster
+nodes:
+  # Control plane
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      # HTTP
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      # HTTPS
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP
+      # NodePort range
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
+      - containerPort: 30081
+        hostPort: 30081
+        protocol: TCP
+      - containerPort: 30082
+        hostPort: 30082
+        protocol: TCP
+      - containerPort: 30083
+        hostPort: 30083
+        protocol: TCP
+      - containerPort: 30084
+        hostPort: 30084
+        protocol: TCP
+
+  # Worker nodes
+  - role: worker
+  - role: worker
+
+# Networking
+networking:
+  # Service CIDR
+  serviceSubnet: "10.96.0.0/12"
+  # Pod CIDR
+  podSubnet: "10.244.0.0/16"
+
+---
+# Usage:
+#
+# 1. Install Kind:
+#    brew install kind  # Mac
+#    # Or download from: https://kind.sigs.k8s.io/docs/user/quick-start/
+#
+# 2. Create cluster:
+#    kind create cluster --config cluster/kind-config.yaml
+#
+# 3. Verify:
+#    kubectl cluster-info
+#    kubectl get nodes
+#
+# 4. Load images:
+#    kind load docker-image fastapi-notes-service:latest --name k8s-learning
+#
+# 5. Install Ingress Controller:
+#    kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+#
+# 6. Install Metrics Server:
+#    kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+#    kubectl patch -n kube-system deployment metrics-server --type=json \
+#      -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+#
+# 7. Delete cluster:
+#    kind delete cluster --name k8s-learning
