@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: failing-app
+  labels:
+    app: failing-app
+spec:
+  containers:
+    - name: app
+      image: busybox
+      command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Starting application..."
+          sleep 5
+          echo "ERROR: Something went wrong!"
+          exit 1
+  restartPolicy: Always
