@@ -12,8 +12,8 @@ func main() {
 	mux.HandleFunc("/health", logRequest(corsMiddleware(healthHandler)))
 	mux.HandleFunc("/report", logRequest(corsMiddleware(reportHandler)))
 
-	log.Println("Starting server on :8080")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
+	log.Println("Starting server on :8089")
+	if err := http.ListenAndServe(":8089", mux); err != nil {
 		log.Fatal(err)
 	}
 }
