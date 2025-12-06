@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.local
+      http:
+        paths:
+          # Notes Service - /notes/*
+          - path: /notes(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: notes-service
+                port:
+                  number: 80
+          # Report Service - /reports/*
+          - path: /reports(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: report-service
+                port:
+                  number: 80
